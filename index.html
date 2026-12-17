@@ -1,0 +1,536 @@
+`html
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Забута майстерня годинникаря — Квест-кімната</title>
+    <!-- Підключення Tailwind CSS для адаптивної верстки -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення атмосферних шрифтів з Google Fonts (підтримка кирилиці) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Користувацькі стилі для стімпанк / вінтажної атмосфери */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #16100c;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(180, 120, 50, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(120, 70, 30, 0.18) 0%, transparent 50%),
+                linear-gradient(180deg, #1a120d 0%, #100b08 100%);
+            color: #f3e5d0;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, .font-serif-vintage {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        /* Декоративна мідно-золота рамка */
+        .brass-card {
+            background: linear-gradient(145deg, rgba(42, 30, 22, 0.92), rgba(27, 19, 14, 0.96));
+            border: 1px solid rgba(202, 154, 82, 0.35);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 220, 160, 0.12);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .brass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(235, 185, 102, 0.78);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 18px rgba(217, 155, 67, 0.18);
+        }
+
+        /* Ефект уже оглянутого предмета */
+        .brass-card.inspected {
+            border-color: rgba(245, 190, 95, 0.6);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 12px rgba(245, 190, 95, 0.15);
+        }
+
+        /* Стиль кнопки у бронзово-золотих тонах */
+        .brass-btn {
+            background: linear-gradient(180deg, #d49b4b 0%, #a56e28 100%);
+            color: #1c120b;
+            border: 1px solid #f0c987;
+            box-shadow: 0 6px 18px rgba(180, 120, 40, 0.3), inset 0 1px 0 rgba(255, 240, 200, 0.45);
+            transition: all 0.2s ease;
+        }
+
+        .brass-btn:hover {
+            background: linear-gradient(180deg, #e2ab5c 0%, #b87c30 100%);
+            box-shadow: 0 8px 22px rgba(212, 155, 75, 0.42);
+            transform: translateY(-1px);
+        }
+
+        .brass-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Анімація тремтіння при неправильному коді */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Плавне обертання декоративної шестерні */
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .gear-spin {
+            animation: spin-slow 24s linear infinite;
+            transform-origin: center;
+        }
+
+        /* Плавна поява блоків */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- Основний контейнер сторінки -->
+    <div class="w-full max-w-5xl mx-auto">
+
+        <!-- Заголовок і сюжет квест-кімнати -->
+        <header class="text-center mb-8 sm:mb-10">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-950/70 border border-amber-600/40 text-amber-300 text-xs sm:text-sm tracking-widest uppercase mb-4">
+                <svg class="w-4 h-4 gear-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span>Інтерактивна квест-кімната</span>
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-amber-200 tracking-wide mb-4 drop-shadow">
+                Забута майстерня годинникаря
+            </h1>
+
+            <p class="max-w-3xl mx-auto text-amber-100/85 text-base sm:text-lg leading-relaxed">
+                Ви випадково зачинили за собою важкі дубові двері старої майстерні.
+                <strong class="text-amber-300">Останній потяг додому відправляється за 15 хвилин</strong>,
+                а замок заблокувався на 4-значний код. Огляньте предмети навколо,
+                знайдіть усі зачіпки та відкрийте двері, перш ніж час спливе!
+            </p>
+        </header>
+
+        <!-- Головна записка біля замка (порядок цифр) -->
+        <section class="brass-card rounded-2xl p-5 sm:p-6 mb-8 text-center border-amber-500/50">
+            <div class="text-xs uppercase tracking-widest text-amber-400 font-semibold mb-1">
+                📜 Записка, прикріплена біля дверей
+            </div>
+            <p class="font-serif-vintage text-xl sm:text-2xl italic text-amber-100">
+                «Щоб відімкнути замок, введи цифри у правильному порядку:
+                <span class="text-amber-300 font-bold not-italic">Годинник → Верстак → Картина → Щоденник</span>»
+            </p>
+        </section>
+
+        <!-- Сітка інтерактивних предметів кімнати -->
+        <section aria-label="Предмети майстерні" class="mb-10">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl sm:text-3xl font-bold text-amber-200">Огляньте майстерню</h2>
+                <span id="inspectedCount" class="text-xs sm:text-sm text-amber-300/90 bg-amber-950/80 border border-amber-700/40 px-3 py-1 rounded-full">
+                    Оглянуто: 0 / 5
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <!-- 1. Настінний годинник -->
+                <button type="button" onclick="inspectItem('clock')" id="card-clock"
+                    class="brass-card rounded-2xl p-5 text-left flex flex-col gap-3 cursor-pointer w-full">
+                    <div class="flex items-center justify-between w-full">
+                        <div class="w-12 h-12 rounded-xl bg-amber-900/50 border border-amber-500/40 flex items-center justify-center text-amber-300">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M12 7v5l3 0"></path>
+                            </svg>
+                        </div>
+<span class="status-badge text-xs px-2.5 py-1 rounded-full bg-stone-800/80 text-stone-300 border border-stone-600/40">Натисніть</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-amber-200">Настінний годинник</h3>
+                        <p class="text-sm text-amber-100/70 mt-1">Старовинний маятниковий годинник на лівій стіні.</p>
+                    </div>
+                </button>
+
+                <!-- 2. Стара книга на полиці -->
+                <button type="button" onclick="inspectItem('book')" id="card-book"
+                    class="brass-card rounded-2xl p-5 text-left flex flex-col gap-3 cursor-pointer w-full">
+                    <div class="flex items-center justify-between w-full">
+                        <div class="w-12 h-12 rounded-xl bg-amber-900/50 border border-amber-500/40 flex items-center justify-center text-amber-300">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                            </svg>
+                        </div>
+                        <span class="status-badge text-xs px-2.5 py-1 rounded-full bg-stone-800/80 text-stone-300 border border-stone-600/40">Натисніть</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-amber-200">Стара книга на полиці</h3>
+                        <p class="text-sm text-amber-100/70 mt-1">Відкрита на сторінці з потертим текстом.</p>
+                    </div>
+                </button>
+
+                <!-- 3. Верстак із шестернями -->
+                <button type="button" onclick="inspectItem('workbench')" id="card-workbench"
+                    class="brass-card rounded-2xl p-5 text-left flex flex-col gap-3 cursor-pointer w-full">
+                    <div class="flex items-center justify-between w-full">
+                        <div class="w-12 h-12 rounded-xl bg-amber-900/50 border border-amber-500/40 flex items-center justify-center text-amber-300">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <circle cx="9" cy="12" r="3"></circle>
+                                <circle cx="17" cy="9" r="2"></circle>
+                                <path d="M9 6v2M9 16v2M3 12h2M13 12h2"></path>
+                            </svg>
+                        </div>
+                        <span class="status-badge text-xs px-2.5 py-1 rounded-full bg-stone-800/80 text-stone-300 border border-stone-600/40">Натисніть</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-amber-200">Верстак майстра</h3>
+                        <p class="text-sm text-amber-100/70 mt-1">Стіл, усипаний інструментами та деталями.</p>
+                    </div>
+                </button>
+
+                <!-- 4. Картина на стіні -->
+                <button type="button" onclick="inspectItem('painting')" id="card-painting"
+                    class="brass-card rounded-2xl p-5 text-left flex flex-col gap-3 cursor-pointer w-full">
+                    <div class="flex items-center justify-between w-full">
+                        <div class="w-12 h-12 rounded-xl bg-amber-900/50 border border-amber-500/40 flex items-center justify-center text-amber-300">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                                <circle cx="8.5" cy="9.5" r="1.5"></circle>
+                                <path d="m21 15-5-5L5 20"></path>
+                            </svg>
+                        </div>
+                        <span class="status-badge text-xs px-2.5 py-1 rounded-full bg-stone-800/80 text-stone-300 border border-stone-600/40">Натисніть</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-amber-200">Старовинна картина</h3>
+                        <p class="text-sm text-amber-100/70 mt-1">Пожовкле фото у позолоченій рамці з підписом.</p>
+                    </div>
+                </button>
+
+                <!-- 5. Щоденник на підлозі -->
+                <button type="button" onclick="inspectItem('diary')" id="card-diary"
+                    class="brass-card rounded-2xl p-5 text-left flex flex-col gap-3 cursor-pointer w-full sm:col-span-2 lg:col-span-2">
+                    <div class="flex items-center justify-between w-full">
+                        <div class="w-12 h-12 rounded-xl bg-amber-900/50 border border-amber-500/40 flex items-center justify-center text-amber-300">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="8" y1="13" x2="16" y2="13"></line>
+                                <line x1="8" y1="17" x2="13" y2="17"></line>
+                            </svg>
+                        </div>
+                        <span class="status-badge text-xs px-2.5 py-1 rounded-full bg-stone-800/80 text-stone-300 border border-stone-600/40">Натисніть</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-amber-200">Щоденник на підлозі</h3>
+                        <p class="text-sm text-amber-100/70 mt-1">Невеликий шкіряний записник, що впав біля важких дубових дверей.</p>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Блок кодового замка -->
+        <section id="lockSection" class="brass-card rounded-2xl p-6 sm:p-8 max-w-2xl mx-auto text-center">
+            <h2 class="text-3xl font-bold text-amber-200 mb-2">Кодовий замок дверей</h2>
+            <p class="text-sm sm:text-base text-amber-100/75 mb-6">
+                Введіть 4-значний код, щоб відчинити двері майстерні.
+            </p>
+
+            <form id="codeForm" onsubmit="checkCode(event)" class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-5">
+                <input
+                    type="text"
+                    id="codeInput"
+                    maxlength="4"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="••••"
+                    aria-label="Введіть 4-значний код"
+                    class="w-44 sm:w-48 text-center text-3xl tracking-[0.45em] font-bold py-3 px-4 rounded-xl bg-stone-950/90 border-2 border-amber-600/60 text-amber-200 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/30 placeholder:text-amber-700/60"
+                >
+                <button type="submit" class="brass-btn font-bold text-base sm:text-lg px-7 py-3.5 rounded-xl w-full sm:w-auto cursor-pointer">
+                    Відчинити двері
+                </button>
+            </form>
+
+            <!-- Лічильник невдалих спроб -->
+            <div class="text-sm text-amber-200/80 mb-3">
+                Невдалих спроб: <span id="attemptCount" class="font-bold text-amber-400">0</span>
+            </div>
+
+            <!-- Повідомлення про помилку або успіх -->
+            <div id="statusMessage" class="hidden rounded-xl p-4 mt-4 text-sm sm:text-base font-medium fade-in"></div>
+
+            <!-- Автоматична підказка після 3 невдалих спроб -->
+            <div id="hintBox" class="hidden mt-5 rounded-xl p-4 sm:p-5 bg-amber-900/45 border-2 border-amber-400/70 text-amber-100 text-left fade-in shadow-lg">
+<div class="flex items-start gap-3">
+                    <span class="text-2xl leading-none">💡</span>
+                    <div>
+                        <h3 class="font-bold text-amber-300 text-lg mb-1">Підказка від майстра</h3>
+                        <p class="text-sm sm:text-base leading-relaxed">
+                            Ви зробили вже 3 невдалі спроби, тож ось допомога: перевірте
+                            <strong>годинник (3)</strong>, кількість <strong>шестерень на верстаку (8)</strong>,
+                            дату на <strong>картині (1)</strong> та запис у <strong>щоденнику (5)</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Екран перемоги (показується після правильного коду) -->
+        <section id="victorySection" class="hidden brass-card rounded-2xl p-8 sm:p-10 max-w-2xl mx-auto text-center border-emerald-500/60 fade-in">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-900/60 border-2 border-emerald-400 flex items-center justify-center text-3xl">
+                🔓
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-bold text-emerald-300 mb-3">
+                Двері відчинилися!
+            </h2>
+            <p class="text-amber-100/90 text-base sm:text-lg leading-relaxed mb-5">
+                Важкий дубовий замок голосно клацнув і піддався! Ви ввели правильний код
+                <strong class="text-amber-300">3815</strong> і встигаєте на останній потяг додому.
+                Дякуємо за гру!
+            </p>
+            <div class="inline-block mb-6 px-5 py-2 rounded-full bg-amber-950/70 border border-amber-600/40 text-sm text-amber-200">
+                Автори: <strong class="text-amber-300">Захарова Катя та Білозьорова Ліза</strong>
+            </div>
+            <div>
+                <button type="button" onclick="resetGame()" class="brass-btn font-bold text-base px-8 py-3 rounded-xl cursor-pointer">
+                    Грати знову
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Модальне вікно для огляду знайденої підказки -->
+    <div id="clueModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event)">
+        <div class="brass-card rounded-2xl max-w-lg w-full p-6 sm:p-7 relative fade-in">
+            <button type="button" onclick="closeModal()" aria-label="Закрити вікно"
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-800/90 border border-amber-600/40 text-amber-200 hover:bg-amber-900/60 flex items-center justify-center cursor-pointer">
+                ✕
+            </button>
+            <div id="modalIcon" class="text-3xl mb-2"></div>
+            <h3 id="modalTitle" class="text-2xl sm:text-3xl font-bold text-amber-200 mb-3"></h3>
+            <p id="modalText" class="text-amber-100/90 text-base leading-relaxed mb-5"></p>
+            <div id="modalVisual" class="mb-5"></div>
+            <button type="button" onclick="closeModal()" class="brass-btn font-semibold px-6 py-2.5 rounded-xl w-full cursor-pointer">
+                Зрозуміло
+            </button>
+        </div>
+    </div>
+
+    <!-- Підвал (футер) з авторами -->
+    <footer class="mt-12 pt-6 border-t border-amber-800/35 text-center text-sm text-amber-200/75 w-full max-w-5xl mx-auto">
+        <p class="text-base">Автори: <span class="text-amber-300 font-semibold">Захарова Катя та Білозьорова Ліза</span></p>
+        <p class="text-xs text-amber-200/45 mt-1">© 2026 «Забута майстерня годинникаря» — Навчальна вебсторінка квест-кімнати</p>
+    </footer>
+
+    <script>
+        // Правильний 4-значний код для відчинення дверей
+        const CORRECT_CODE = "3815";
+
+        // Стан гри: лічильник невдалих спроб та набір оглянутих предметів
+        let failedAttempts = 0;
+        const inspectedItems = new Set();
+
+        // Дані про всі інтерактивні предмети майстерні
+        const roomItems = {
+            clock: {
+                icon: "🕰️",
+                title: "Настінний годинник",
+                text: "Великий маятниковий годинник більше не цокає. Його стрілки застигли рівно на 3-й годині дня — час зупинився на цифрі 3.",
+                visual: 
+                    <div class="rounded-xl bg-stone-950/70 border border-amber-700/40 p-4 text-center">
+                        <div class="text-4xl font-serif-vintage font-bold text-amber-300 tracking-widest">03:00</div>
+                        <div class="text-xs text-amber-200/60 mt-1">Перша цифра коду — це година, коли зупинився час</div>
+                    </div>
+                
+            },
+            book: {
+                icon: "📖",
+                title: "Стара книга на полиці",
+                text: "Сторінка закладена сухою квіткою. Ви читаєте акуратний запис чорнилом: «У цій майстерні рівно стільки ж шестерень на столі, скільки вказує друга цифра».",
+                visual: 
+                    <div class="rounded-xl bg-amber-950/50 border border-amber-700/40 p-4 italic font-serif-vintage text-lg text-amber-200 text-center">
+                        «Порахуй мідні шестерні на верстаку майстра...»
+                    </div>
+                
+            },
+            workbench: {
+                icon: "⚙️",
+                title: "Верстак майстра",
+                text: "Серед дрібних гвинтиків, викруток і лупи ви уважно перераховуєте мідні шестерні. На верстаку лежать рівно 8 мідних шестерень.",
+                visual: 
+                    <div class="rounded-xl bg-stone-950/70 border border-amber-700/40 p-4 text-center">
+                        <div class="flex flex-wrap justify-center gap-2 text-2xl mb-2" aria-label="Вісім шестерень">
+                            ⚙️ ⚙️ ⚙️ ⚙️ ⚙️ ⚙️ ⚙️ ⚙️
+                        </div>
+                        <div class="text-sm text-amber-300 font-semibold">Усього: 8 мідних шестерень</div>
+                    </div>
+                
+            },
+            painting: {
+                icon: "🖼️",
+                title: "Старовинна картина",
+                text: "На стіні висить фотографія першої роботи годинникаря. Унизу вигравірувано підпис: «Мій перший годинник, зібраний у 1-й день весни».",
+                visual: 
+                    <div class="rounded-xl bg-stone-950/70 border border-amber-700/40 p-4 text-center">
+                        <div class="font-serif-vintage text-xl text-amber-200">«1-й день весни»</div>
+                        <div class="text-xs text-amber-200/60 mt-1">Третя цифра коду схована в даті</div>
+                    </div>
+                
+            },
+            diary: {
+                icon: "📓",
+                title: "Щоденник на підлозі",
+                text: "На останній сторінці похапцем залишена нотатка: «Остання цифра замка — це кількість пальців на одній руці».",
+                visual: 
+                    <div class="rounded-xl bg-amber-950/50 border border-amber-700/40 p-4 text-center">
+                        <div class="text-3xl mb-1">🖐️</div>
+                        <div class="text-sm text-amber-300 font-semibold">Кількість пальців на одній руці</div>
+                    </div>
+                
+            }
+        };
+
+        // Функція відкриття модального вікна з підказкою предмета
+        function inspectItem(itemKey) {
+            const item = roomItems[itemKey];
+            if (!item) return;
+
+            document.getElementById("modalIcon").textContent = item.icon;
+            document.getElementById("modalTitle").textContent = item.title;
+            document.getElementById("modalText").textContent = item.text;
+            document.getElementById("modalVisual").innerHTML = item.visual;
+
+            document.getElementById("clueModal").classList.remove("hidden");
+
+            // Позначаємо предмет як оглянутий
+if (!inspectedItems.has(itemKey)) {
+                inspectedItems.add(itemKey);
+                const card = document.getElementById("card-" + itemKey);
+                if (card) {
+                    card.classList.add("inspected");
+                    const badge = card.querySelector(".status-badge");
+                    if (badge) {
+                        badge.textContent = "Оглянуто ✓";
+                        badge.className = "status-badge text-xs px-2.5 py-1 rounded-full bg-amber-900/70 text-amber-200 border border-amber-500/50";
+                    }
+                }
+                document.getElementById("inspectedCount").textContent =
+                    Оглянуто: ${inspectedItems.size} / 5;
+            }
+        }
+
+        // Закриття модального вікна
+        function closeModal() {
+            document.getElementById("clueModal").classList.add("hidden");
+        }
+
+        // Закриття модального вікна при кліку поза ним
+        function closeModalOnBackdrop(event) {
+            if (event.target.id === "clueModal") {
+                closeModal();
+            }
+        }
+
+        // Закриття модального вікна клавішею Escape
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closeModal();
+            }
+        });
+
+        // Фільтр введення: дозволяємо лише цифри у полі коду
+        const codeInput = document.getElementById("codeInput");
+        codeInput.addEventListener("input", function () {
+            this.value = this.value.replace(/[^0-9]/g, "");
+        });
+
+        // Перевірка введеного коду
+        function checkCode(event) {
+            event.preventDefault();
+
+            const enteredCode = codeInput.value.trim();
+            const statusMessage = document.getElementById("statusMessage");
+            const lockSection = document.getElementById("lockSection");
+            const victorySection = document.getElementById("victorySection");
+            const hintBox = document.getElementById("hintBox");
+
+            // Якщо гравець ввів правильний код
+            if (enteredCode === CORRECT_CODE) {
+                lockSection.classList.add("hidden");
+                victorySection.classList.remove("hidden");
+                victorySection.scrollIntoView({ behavior: "smooth", block: "center" });
+                return;
+            }
+
+            // Якщо код неправильний — збільшуємо лічильник спроб
+            failedAttempts += 1;
+            document.getElementById("attemptCount").textContent = failedAttempts;
+
+            // Показуємо повідомлення про помилку
+            statusMessage.classList.remove("hidden", "bg-emerald-950/60", "border-emerald-500/50", "text-emerald-200");
+            statusMessage.classList.add("bg-red-950/65", "border", "border-red-500/50", "text-red-200");
+            statusMessage.textContent = enteredCode.length < 4
+                ? "Будь ласка, введіть усі 4 цифри коду."
+                : Неправильний код (${enteredCode}). Замок не піддався — спробуйте ще раз!;
+
+            // Анімація тремтіння для поля вводу
+            codeInput.classList.remove("animate-shake");
+            void codeInput.offsetWidth; // скидання анімації
+            codeInput.classList.add("animate-shake");
+            codeInput.value = "";
+            codeInput.focus();
+
+            // ВАЖЛИВО: після 3 або більше невдалих спроб показуємо підказку
+            if (failedAttempts >= 3) {
+                hintBox.classList.remove("hidden");
+            }
+        }
+
+        // Перезапуск гри
+        function resetGame() {
+            failedAttempts = 0;
+            inspectedItems.clear();
+
+            document.getElementById("attemptCount").textContent = "0";
+            document.getElementById("inspectedCount").textContent = "Оглянуто: 0 / 5";
+            codeInput.value = "";
+
+            document.getElementById("statusMessage").classList.add("hidden");
+            document.getElementById("hintBox").classList.add("hidden");
+            document.getElementById("victorySection").classList.add("hidden");
+            document.getElementById("lockSection").classList.remove("hidden");
+
+            // Скидання вигляду карток предметів
+            Object.keys(roomItems).forEach(key => {
+                const card = document.getElementById("card-" + key);
+                if (card) {
+                    card.classList.remove("inspected");
+                    const badge = card.querySelector(".status-badge");
+                    if (badge) {
+                        badge.textContent = "Натисніть";
+                        badge.className = "status-badge text-xs px-2.5 py-1 rounded-full bg-stone-800/80 text-stone-300 border border-stone-600/40";
+                    }
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    </script>
+</body>
+</html>
+`
